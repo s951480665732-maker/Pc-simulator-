@@ -17,10 +17,11 @@ jobs:
             echo "::error::Unity Editor was not found in the GameCI image."
             exit 1
           fi
-          mkdir -p "$GITHUB_WORKSPACE/activation"
-          cd "$GITHUB_WORKSPACE/activation"
+          request_dir="$RUNNER_TEMP/unity-activation-request"
+          mkdir -p "$request_dir" "$GITHUB_WORKSPACE/activation"
+          cd "$request_dir"
           "$unity" -batchmode -nographics -quit -createManualActivationFile -logFile "$RUNNER_TEMP/unity-activation.log"
-          activation_file=$(find "$GITHUB_WORKSPACE" "$HOME" -type f -name '*.alf' -print -quit)
+          activation_file=$(find "$request_dir" "$HOME" -type f -name '*.alf' -print -quit)
           if [ -z "$activation_file" ]; then
             cat "$RUNNER_TEMP/unity-activation.log"
             echo "::error::Unity did not generate an .alf activation request file."
